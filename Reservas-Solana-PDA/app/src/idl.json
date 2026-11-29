@@ -1,0 +1,141 @@
+{
+  "version": "0.1.0",
+  "name": "reservas",
+  "instructions": [
+    {
+      "name": "crear_negocio",
+      "accounts": [
+        { "name": "owner", "isMut": true, "isSigner": true },
+        { "name": "negocio", "isMut": true, "isSigner": false },
+        { "name": "system_program", "isMut": false, "isSigner": false }
+      ],
+      "args": [{ "name": "nombre", "type": "string" }]
+    },
+    {
+      "name": "crear_cliente",
+      "accounts": [
+        { "name": "owner", "isMut": true, "isSigner": true },
+        { "name": "negocio", "isMut": true, "isSigner": false },
+        { "name": "cliente", "isMut": true, "isSigner": false },
+        { "name": "system_program", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "cliente_wallet", "type": "publicKey" },
+        { "name": "nombre", "type": "string" }
+      ]
+    },
+    {
+      "name": "crear_reserva",
+      "accounts": [
+        { "name": "owner", "isMut": true, "isSigner": true },
+        { "name": "negocio", "isMut": true, "isSigner": false },
+        { "name": "cliente", "isMut": true, "isSigner": false },
+        { "name": "reserva", "isMut": true, "isSigner": false },
+        { "name": "system_program", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "id_reserva", "type": "u16" },
+        { "name": "cliente_wallet", "type": "publicKey" },
+        { "name": "codigo", "type": "string" },
+        { "name": "servicio", "type": "string" },
+        { "name": "fecha", "type": "i64" },
+        { "name": "duracion_minutos", "type": "u16" },
+        { "name": "precio", "type": "u32" }
+      ]
+    },
+    {
+      "name": "confirmar_reserva",
+      "accounts": [
+        { "name": "owner", "isMut": false, "isSigner": true },
+        { "name": "negocio", "isMut": false, "isSigner": false },
+        { "name": "cliente", "isMut": false, "isSigner": false },
+        { "name": "reserva", "isMut": true, "isSigner": false }
+      ],
+      "args": [
+        { "name": "id_reserva", "type": "u16" },
+        { "name": "cliente_wallet", "type": "publicKey" }
+      ]
+    },
+    {
+      "name": "cambiar_horario",
+      "accounts": [
+        { "name": "owner", "isMut": false, "isSigner": true },
+        { "name": "negocio", "isMut": false, "isSigner": false },
+        { "name": "cliente", "isMut": false, "isSigner": false },
+        { "name": "reserva", "isMut": true, "isSigner": false }
+      ],
+      "args": [
+        { "name": "id_reserva", "type": "u16" },
+        { "name": "cliente_wallet", "type": "publicKey" },
+        { "name": "nueva_fecha", "type": "i64" }
+      ]
+    },
+    {
+      "name": "cancelar_reserva",
+      "accounts": [
+        { "name": "usuario", "isMut": false, "isSigner": true },
+        { "name": "owner", "isMut": true, "isSigner": false },
+        { "name": "negocio", "isMut": false, "isSigner": false },
+        { "name": "cliente", "isMut": true, "isSigner": false },
+        { "name": "reserva", "isMut": true, "isSigner": false }
+      ],
+      "args": [
+        { "name": "id_reserva", "type": "u16" },
+        { "name": "cliente_wallet", "type": "publicKey" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Negocio",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "owner", "type": "publicKey" },
+          { "name": "nombre", "type": "string" },
+          { "name": "clientes", "type": { "vec": "publicKey" } },
+          { "name": "id_counter", "type": "u16" }
+        ]
+      }
+    },
+    {
+      "name": "Cliente",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "negocio", "type": "publicKey" },
+          { "name": "wallet", "type": "publicKey" },
+          { "name": "nombre", "type": "string" },
+          { "name": "reservas", "type": { "vec": "publicKey" } },
+          { "name": "visitas", "type": "u16" }
+        ]
+      }
+    },
+    {
+      "name": "Reserva",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "cliente", "type": "publicKey" },
+          { "name": "id_reserva", "type": "u16" },
+          { "name": "codigo", "type": "string" },
+          { "name": "servicio", "type": "string" },
+          { "name": "fecha", "type": "i64" },
+          { "name": "duracion_minutos", "type": "u16" },
+          { "name": "precio", "type": "u32" },
+          { "name": "estado", "type": "u8" }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "NoOwner", "msg": "No eres el owner del negocio" },
+    { "code": 6001, "name": "NoAutorizado", "msg": "No tienes permiso para cancelar esta reserva" },
+    { "code": 6002, "name": "ReservaIniciada", "msg": "La reserva ya inicio y no puede cancelarse" },
+    { "code": 6003, "name": "HorarioInvalido", "msg": "El horario debe ser futuro" },
+    { "code": 6004, "name": "DuracionInvalida", "msg": "La duracion debe ser mayor que cero" },
+    { "code": 6005, "name": "IdInvalido", "msg": "El id de reserva no corresponde al contador" },
+    { "code": 6006, "name": "EstadoInvalido", "msg": "La reserva no permite este cambio de estado" },
+    { "code": 6007, "name": "LimiteAlcanzado", "msg": "Se alcanzo el limite de cuentas relacionadas" }
+  ]
+}
